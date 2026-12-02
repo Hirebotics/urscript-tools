@@ -1,3 +1,20 @@
+# [2.0.0](https://github.com/Hirebotics/[secure]/compare/v1.7.4...v2.0.0) (2026-12-02)
+
+
+### Bug Fixes
+
+* **deps:** [SOC2] move lodash to 4.18.1, moment to 2.31.0 and semantic-release to 25 ([6f3c804](https://github.com/Hirebotics/[secure]/commit/6f3c80434202eadf87b84ea115d1355e4a0e80f5))
+
+
+### BREAKING CHANGES
+
+* **deps:** is a Node 22.14 floor, which CI's Node 24.19.0 meets.
+
+The 13 alerts left are in that bundle: tar 7.5.22 (no npm release ships
+tar 8), minimatch 10.2.5 and glob 13.0.6.
+
+Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+
 ## [1.7.4](https://github.com/Hirebotics/urscript-tools/compare/v1.7.3...v1.7.4) (2026-12-02)
 
 
