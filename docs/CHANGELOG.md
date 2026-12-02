@@ -1,3 +1,10 @@
+## [1.7.4](https://github.com/Hirebotics/urscript-tools/compare/v1.7.3...v1.7.4) (2026-12-02)
+
+
+### Bug Fixes
+
+* **deps:** move semantic-release to devDependencies ([5a9d9ef](https://github.com/Hirebotics/urscript-tools/commit/5a9d9efb57c8223558b62c1737845782b63d6162))
+
 ## [1.7.3](https://github.com/Hirebotics/urscript-tools/compare/v1.7.2...v1.7.3) (2024-07-02)
 
 
