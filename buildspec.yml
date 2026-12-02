@@ -7,13 +7,26 @@ env:
 phases:
   install:
     runtime-versions:
-      nodejs: 20
+      nodejs: 24.19.0
+  pre_build:
+    on-failure: ABORT
+    commands:
+      # Install root dependencies, exactly as the lockfile has them.
+      - npm ci
   build:
     commands:
-      - npm i
-      - npm test
+      - CI=true npm run test
       - |
-        if expr "$CODEBUILD_SOURCE_VERSION" = "master" "|" "$CODEBUILD_WEBHOOK_HEAD_REF" = "refs/heads/master"; then
+        if expr "$CODEBUILD_SOURCE_VERSION" = "master" "|" "$CODEBUILD_WEBHOOK_HEAD_REF" = "refs/heads/master" "|" "$FORCE_PUBLISH" = "true"; then
           npm run dist
+
+          # CodeBuild's git-credential-helper doesn't support public repos.
+          # Since this repo is public then it receives an invalid git token.
+          # semantic-release handles the error by embedding GITHUB_TOKEN in the push URL.
+          # But git drops it since Ubuntu's curl security update (aws/aws-codebuild-docker-images#830; fixed in git 76524c2604, unreleased).
+          # Until git is fixed, we need to serve the token from our own credential helper.
+          git config --global --replace-all credential.helper ''
+          git config --global --add credential.helper '!f() { echo username=x-access-token; echo "password=$GITHUB_TOKEN"; }; f'
+
           ./node_modules/.bin/semantic-release
         fi
