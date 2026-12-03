@@ -13,10 +13,17 @@ import { URScriptMessageHandler } from './URScriptMessageHandler';
 import { RTEClientImpl } from '../client/realtime/rte/rte.client';
 import { RealtimeMessage } from '../client/realtime/realtime-client.types';
 
+/** How long a launched controller gets to start. URSim under emulation, as on an Apple Silicon Mac, takes the longest. */
+const CONTROLLER_START_TIMEOUT_MS = 120000;
+
+/** How long each check for a started controller waits, and the pause between checks. */
+const CONTROLLER_CHECK_INTERVAL_MS = 1000;
+
 export class URScriptRunner implements IScriptRunner {
   private config: IScriptRunnerConfig;
   private logTail: ChildProcessWithoutNullStreams | undefined;
   private primaryPort: number | undefined;
+  private controllerStarted = false;
 
   private rteClientInitialized: boolean;
   private rteClient: RTEClientImpl;
@@ -57,7 +64,11 @@ export class URScriptRunner implements IScriptRunner {
 
     const running = await this.isRunning();
 
-    if (!running && autoLaunch) {
+    if (!running && !autoLaunch) {
+      return true;
+    }
+
+    if (!running) {
       const command: string = await this.getLaunchCommand();
 
       logger.info('auto launching controller', {
@@ -66,25 +77,23 @@ export class URScriptRunner implements IScriptRunner {
 
       try {
         await childProcess.execSync(command);
-
-        // delay for a few seconds after launching to give time for the
-        // controller to launch
-        return new Promise((resolve) => {
-          setTimeout(() => {
-            resolve(true);
-          }, 1000);
-        });
       } catch (err) {
         logger.error('error launching controller', {
           config: this.config,
           errorMessage: err.message,
         });
+
+        return false;
       }
 
-      return false;
-    } else {
-      return true;
+      this.controllerStarted = false;
     }
+
+    if (!this.controllerStarted) {
+      this.controllerStarted = await this.waitForController();
+    }
+
+    return this.controllerStarted;
   }
 
   public async shutdown(kill: boolean = false): Promise<void> {
@@ -97,6 +106,7 @@ export class URScriptRunner implements IScriptRunner {
     if (kill || this.config.controller.autoStop) {
       await this.stop();
       this.primaryPort = undefined;
+      this.controllerStarted = false;
     }
   }
 
@@ -121,7 +131,7 @@ export class URScriptRunner implements IScriptRunner {
       this.primaryPort = await this.getRealtimePort();
     }
 
-    return new Promise<void>((resolve, _reject) => {
+    return new Promise<void>((resolve, reject) => {
       const socket = createConnection({
         host,
         port: this.primaryPort as number,
@@ -129,11 +139,60 @@ export class URScriptRunner implements IScriptRunner {
 
       const commands = script.split('\n');
 
+      // Without a listener, a controller that drops the connection, such as with EPIPE,
+      // kills the process before the test run can stop the controller.
+      socket.on('error', reject);
+
       socket.on('connect', () => {
         commands.forEach((command) => socket.write(`${command}\n`));
-        socket.end();
-        resolve();
+        socket.end(() => resolve());
       });
+    });
+  }
+
+  /**
+   * Waits for the controller to send its first message on the primary port, and says whether it did in time.
+   * Docker accepts a connection on a published port before the controller listens, then drops it,
+   * so only a message shows the controller can take a script.
+   */
+  private async waitForController(): Promise<boolean> {
+    const port = await this.getRealtimePort();
+    const deadline = Date.now() + CONTROLLER_START_TIMEOUT_MS;
+
+    logger.info('waiting for controller to start', { port });
+
+    while (Date.now() < deadline) {
+      if (await this.controllerResponds(port)) {
+        logger.info('controller started');
+        return true;
+      }
+
+      await new Promise((resolve) =>
+        setTimeout(resolve, CONTROLLER_CHECK_INTERVAL_MS)
+      );
+    }
+
+    logger.error('controller did not start in time', {
+      timeoutMs: CONTROLLER_START_TIMEOUT_MS,
+    });
+
+    return false;
+  }
+
+  /** Connects to the given port once, and says whether the controller sent anything before the check interval passed. */
+  private controllerResponds(port: number): Promise<boolean> {
+    return new Promise((resolve) => {
+      const socket = createConnection({ host: this.config.host, port });
+
+      const finish = (responded: boolean) => {
+        resolve(responded);
+        socket.destroy();
+      };
+
+      socket.setTimeout(CONTROLLER_CHECK_INTERVAL_MS, () => finish(false));
+      socket.once('data', () => finish(true));
+      socket.once('error', () => finish(false));
+      socket.once('close', () => finish(false));
     });
   }
 
