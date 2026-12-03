@@ -57,7 +57,7 @@ export class TestRunner implements ITestRunner {
   }
 
   public async run(test: ITestFile): Promise<ITestResult[]> {
-    const { restartThreshold, runner } = this.config;
+    const { executionTimeout, restartThreshold, runner } = this.config;
 
     let threshold = restartThreshold || Number.MAX_VALUE;
 
@@ -67,7 +67,9 @@ export class TestRunner implements ITestRunner {
     }
 
     // make sure runner is launched before starting result server
-    await runner.launch();
+    if (!(await runner.launch())) {
+      throw new Error('failed to launch controller');
+    }
 
     if (!this.isResultServerRunning()) {
       await this.startResultServer();
@@ -88,6 +90,10 @@ export class TestRunner implements ITestRunner {
     return new Promise((resolve, reject) => {
       this.testResolve = resolve;
       this.testReject = reject;
+
+      // A controller that never starts the script sends nothing, so time the test from here.
+      // Otherwise the run waits forever.
+      this.startExecutionTimeout(executionTimeout);
     });
   }
 
@@ -213,7 +219,7 @@ export class TestRunner implements ITestRunner {
   private async createResultServer(
     dataHandler: (data: string) => void
   ): Promise<Server> {
-    const { port, executionTimeout } = this.config;
+    const { port } = this.config;
 
     return new Promise((resolve, reject) => {
       logger.info('creating result server');
@@ -235,8 +241,6 @@ export class TestRunner implements ITestRunner {
         });
 
         logger.info('result server created');
-
-        this.startExecutionTimeout(executionTimeout);
 
         resolve(server);
       } catch (err) {

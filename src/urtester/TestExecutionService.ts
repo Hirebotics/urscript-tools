@@ -65,7 +65,8 @@ export class TestExecutionService implements ITestExecutionService {
         allResults = allResults.concat(results);
       }
     } finally {
-      runner.stop();
+      // Await, so the controller is stopped before the CLI exits on a failed test.
+      await runner.stop();
     }
 
     return allResults;
