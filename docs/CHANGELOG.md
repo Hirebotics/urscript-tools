@@ -1,3 +1,10 @@
+## [2.0.2](https://github.com/Hirebotics/[secure]/compare/v2.0.1...v2.0.2) (2026-12-18)
+
+
+### Bug Fixes
+
+* **bundler:** [SOC2] move glob to 14.0.9 for GHSA-c6wh-w8c3-cv3g, keeping bundle file order ([86198ec](https://github.com/Hirebotics/[secure]/commit/86198ec7bf9b23cf7bfdc1eddcc4245c259639d8))
+
 ## [2.0.1](https://github.com/Hirebotics/[secure]/compare/v2.0.0...v2.0.1) (2026-12-18)
 
 
