@@ -34,6 +34,12 @@ describe('file path tests', () => {
     expect(result).toEqual(defaultExpected);
   });
 
+  // beacon-robot-apps' bundle configs start patterns with './', and glob 7 kept it.
+  test('getFilesFromPatterns - keeps a leading ./', () => {
+    const result = getFilesFromPatterns([`./${rootFolder}/**/*.script`]);
+    expect(result).toEqual(defaultExpected.map((file) => `./${file}`));
+  });
+
   test('getFilePaths - exclude', () => {
     const result = getFilePaths(filePatterns);
     const expected = [

@@ -1,4 +1,4 @@
-import * as glob from 'glob';
+import { globSync } from 'glob';
 import { difference, isArray, mergeWith, uniq, reverse } from 'lodash';
 
 import { FilePattern, IBundleSource } from '../bundler/types';
@@ -32,11 +32,26 @@ export const getFilesFromPatterns = (
 
   if (patterns) {
     patterns.forEach(pattern => {
-      allFiles = allFiles.concat(glob.sync(pattern));
+      allFiles = allFiles.concat(findFiles(pattern));
     });
   }
 
   return uniq(allFiles);
+};
+
+/**
+ * Returns the paths one glob pattern matches, in the form and order glob 7 gave them.
+ *
+ * A bundle concatenates its scripts in this order, so a change here changes the program a robot runs.
+ * glob 9 and later return matches in file system order, which differs between machines,
+ * and drop a leading './'.
+ * Sorting as glob 7 did, and keeping the './', keeps each bundle the same.
+ *
+ * @param {string} pattern Glob pattern
+ */
+const findFiles = (pattern: string): Array<string> => {
+  const files = globSync(pattern, { dotRelative: pattern.startsWith('./') });
+  return files.sort((a, b) => a.localeCompare(b, 'en'));
 };
 
 /**
