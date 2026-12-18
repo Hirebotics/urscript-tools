@@ -1,3 +1,10 @@
+## [2.0.1](https://github.com/Hirebotics/[secure]/compare/v2.0.0...v2.0.1) (2026-12-18)
+
+
+### Bug Fixes
+
+* **urtester:** wait for URSim to start, and stop it when a test run fails or hangs ([c4db8a2](https://github.com/Hirebotics/[secure]/commit/c4db8a22bad74de677f808f94c171aa5f8c21ae7))
+
 # [2.0.0](https://github.com/Hirebotics/[secure]/compare/v1.7.4...v2.0.0) (2026-12-02)
 
 
