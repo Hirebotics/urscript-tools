@@ -1,3 +1,10 @@
+## [2.1.2](https://github.com/Hirebotics/[secure]/compare/v2.1.1...v2.1.2) (2026-12-22)
+
+
+### Bug Fixes
+
+* **deps:** [SOC2] move semver to 7.8.6 for GHSA-rfgr-cjwv-66j6 ([46de817](https://github.com/Hirebotics/[secure]/commit/46de817cbe621cd90dcf2d0260c03bf892136e72))
+
 ## [2.1.1](https://github.com/Hirebotics/[secure]/compare/v2.1.0...v2.1.1) (2026-12-22)
 
 
