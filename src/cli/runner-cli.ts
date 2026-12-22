@@ -17,6 +17,7 @@ const defaultConfig: IURRunnerCliConfig = {
       disabled: false,
       stop: false,
       version: '5.8.0',
+      speed: 1,
     },
     ports: {
       primary: 30001,
@@ -36,7 +37,9 @@ const main = async () => {
     port: cliConfig.controller.ports.primary,
     controller: {
       autoLaunch: !cliConfig.controller.autoLaunch.disabled,
+      image: cliConfig.controller.autoLaunch.image,
       controllerVersion: cliConfig.controller.autoLaunch.version,
+      speed: cliConfig.controller.autoLaunch.speed,
       autoStop: cliConfig.controller.autoLaunch.stop,
     },
     messageHandler: new URScriptMessageHandler({

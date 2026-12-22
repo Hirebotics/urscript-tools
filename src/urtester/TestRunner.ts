@@ -9,7 +9,10 @@ import {
   ITestRunnerConfig,
 } from './types';
 import { RealtimeMessage } from '../client/realtime/realtime-client.types';
-import { RTERobotCommMessage } from '../client/realtime/rte/messages/RTERobotMessage';
+import {
+  RTERobotCommMessage,
+  RTERobotRuntimeExceptionMessage,
+} from '../client/realtime/rte/messages/RTERobotMessage';
 
 enum IInternalTestMessageType {
   EXECUTION_STARTED = 'EXECUTION_STARTED',
@@ -202,6 +205,11 @@ export class TestRunner implements ITestRunner {
     return false;
   }
 
+  private failTest(reason: string): void {
+    this.clearExecutionTimeout();
+    this.testReject(`test failed - ${reason}`);
+  }
+
   private startExecutionTimeout(timeout: number): void {
     this.clearExecutionTimeout();
 
@@ -270,9 +278,14 @@ export class TestRunner implements ITestRunner {
         );
 
         if (!ignore) {
-          this.testReject(`test failed - received robot code ${message.code}`);
+          this.failTest(`received robot code ${message.code}`);
         }
       }
+    } else if (message instanceof RTERobotRuntimeExceptionMessage) {
+      // The controller has stopped the script, so it will never report a result.
+      this.failTest(
+        `runtime error at line ${message.lineNumber}, column ${message.columnNumber}: ${message.errorMessage}`
+      );
     }
   }
 }

@@ -4,6 +4,9 @@ import getPort from 'get-port';
 import { createConnection } from 'net';
 import { Subject } from 'rxjs';
 
+import { RealtimeMessage } from '../../client/realtime/realtime-client.types';
+import { RTERobotRuntimeExceptionMessage } from '../../client/realtime/rte/messages/RTERobotMessage';
+import { RTEMessageSource } from '../../client/realtime/rte/rte.types';
 import { IScriptRunner } from '../../runner/types';
 import { TestRunner } from '../TestRunner';
 
@@ -64,6 +67,31 @@ describe('TestRunner', () => {
 
     await expect(testRunner.run(test2)).rejects.toBe(
       'execution timed out - 50ms'
+    );
+  });
+
+  test('run fails as soon as the script crashes, without waiting for the time limit', async () => {
+    const messages = new Subject<RealtimeMessage>();
+    testRunner = new TestRunner({
+      runner: silentController({ getRealtimeClientObservable: () => messages }),
+      port: await getPort(),
+      executionTimeout: 60000,
+    });
+
+    const run = testRunner.run(test1);
+    // run() sends the script, then waits for results, so the crash has to come after the send.
+    await new Promise((resolve) => setImmediate(resolve));
+    messages.next(
+      new RTERobotRuntimeExceptionMessage(
+        RTEMessageSource.CONTROLLER,
+        12,
+        30,
+        'XMLRPC: Failed with exception'
+      )
+    );
+
+    await expect(run).rejects.toBe(
+      'test failed - runtime error at line 12, column 30: XMLRPC: Failed with exception'
     );
   });
 
