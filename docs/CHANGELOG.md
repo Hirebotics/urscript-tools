@@ -1,3 +1,10 @@
+## [2.1.1](https://github.com/Hirebotics/[secure]/compare/v2.1.0...v2.1.1) (2026-12-22)
+
+
+### Bug Fixes
+
+* **docker:** build the simulator image with a script, so Macs can pull it ([133480b](https://github.com/Hirebotics/[secure]/commit/133480b368de44dca09360effb52cab3062c3042))
+
 # [2.1.0](https://github.com/Hirebotics/[secure]/compare/v2.0.2...v2.1.0) (2026-12-22)
 
 
