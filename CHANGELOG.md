@@ -1,60 +1,55 @@
-## [2.1.2](https://github.com/Hirebotics/[secure]/compare/v2.1.1...v2.1.2) (2026-12-22)
+## [2.1.2](https://github.com/Hirebotics/urscript-tools/compare/v2.1.1...v2.1.2) (2026-12-22)
 
 
 ### Bug Fixes
 
-* **deps:** [SOC2] move semver to 7.8.6 for GHSA-rfgr-cjwv-66j6 ([46de817](https://github.com/Hirebotics/[secure]/commit/46de817cbe621cd90dcf2d0260c03bf892136e72))
+* **deps:** [SOC2] move semver to 7.8.6 for GHSA-rfgr-cjwv-66j6 ([46de817](https://github.com/Hirebotics/urscript-tools/commit/46de817cbe621cd90dcf2d0260c03bf892136e72))
 
-## [2.1.1](https://github.com/Hirebotics/[secure]/compare/v2.1.0...v2.1.1) (2026-12-22)
-
-
-### Bug Fixes
-
-* **docker:** build the simulator image with a script, so Macs can pull it ([133480b](https://github.com/Hirebotics/[secure]/commit/133480b368de44dca09360effb52cab3062c3042))
-
-# [2.1.0](https://github.com/Hirebotics/[secure]/compare/v2.0.2...v2.1.0) (2026-12-22)
+## [2.1.1](https://github.com/Hirebotics/urscript-tools/compare/v2.1.0...v2.1.1) (2026-12-22)
 
 
 ### Bug Fixes
 
-* **urtester:** fail a test as soon as its script crashes ([e6016d2](https://github.com/Hirebotics/[secure]/commit/e6016d2c69471ec5e840ac89fe4b25575e886c4e))
+* **docker:** build the simulator image with a script, so Macs can pull it ([133480b](https://github.com/Hirebotics/urscript-tools/commit/133480b368de44dca09360effb52cab3062c3042))
+
+# [2.1.0](https://github.com/Hirebotics/urscript-tools/compare/v2.0.2...v2.1.0) (2026-12-22)
+
+
+### Bug Fixes
+
+* **urtester:** fail a test as soon as its script crashes ([e6016d2](https://github.com/Hirebotics/urscript-tools/commit/e6016d2c69471ec5e840ac89fe4b25575e886c4e))
 
 
 ### Features
 
-* **runner:** choose which simulator image to run ([dafbae7](https://github.com/Hirebotics/[secure]/commit/dafbae79fb9e5b0a61b6bccc4cf013d313ae2d5b))
-* **runner:** run the simulated robot up to 10 times as fast as real time ([1b08d3b](https://github.com/Hirebotics/[secure]/commit/1b08d3b75c042fa2972e0884cd0c2ef37ea4d460))
+* **runner:** choose which simulator image to run ([dafbae7](https://github.com/Hirebotics/urscript-tools/commit/dafbae79fb9e5b0a61b6bccc4cf013d313ae2d5b))
+* **runner:** run the simulated robot up to 10 times as fast as real time ([1b08d3b](https://github.com/Hirebotics/urscript-tools/commit/1b08d3b75c042fa2972e0884cd0c2ef37ea4d460))
 
-## [2.0.2](https://github.com/Hirebotics/[secure]/compare/v2.0.1...v2.0.2) (2026-12-18)
-
-
-### Bug Fixes
-
-* **bundler:** [SOC2] move glob to 14.0.9 for GHSA-c6wh-w8c3-cv3g, keeping bundle file order ([86198ec](https://github.com/Hirebotics/[secure]/commit/86198ec7bf9b23cf7bfdc1eddcc4245c259639d8))
-
-## [2.0.1](https://github.com/Hirebotics/[secure]/compare/v2.0.0...v2.0.1) (2026-12-18)
+## [2.0.2](https://github.com/Hirebotics/urscript-tools/compare/v2.0.1...v2.0.2) (2026-12-18)
 
 
 ### Bug Fixes
 
-* **urtester:** wait for URSim to start, and stop it when a test run fails or hangs ([c4db8a2](https://github.com/Hirebotics/[secure]/commit/c4db8a22bad74de677f808f94c171aa5f8c21ae7))
+* **bundler:** [SOC2] move glob to 14.0.9 for GHSA-c6wh-w8c3-cv3g, keeping bundle file order ([86198ec](https://github.com/Hirebotics/urscript-tools/commit/86198ec7bf9b23cf7bfdc1eddcc4245c259639d8))
 
-# [2.0.0](https://github.com/Hirebotics/[secure]/compare/v1.7.4...v2.0.0) (2026-12-02)
+## [2.0.1](https://github.com/Hirebotics/urscript-tools/compare/v2.0.0...v2.0.1) (2026-12-18)
 
 
 ### Bug Fixes
 
-* **deps:** [SOC2] move lodash to 4.18.1, moment to 2.31.0 and semantic-release to 25 ([6f3c804](https://github.com/Hirebotics/[secure]/commit/6f3c80434202eadf87b84ea115d1355e4a0e80f5))
+* **urtester:** wait for URSim to start, and stop it when a test run fails or hangs ([c4db8a2](https://github.com/Hirebotics/urscript-tools/commit/c4db8a22bad74de677f808f94c171aa5f8c21ae7))
+
+# [2.0.0](https://github.com/Hirebotics/urscript-tools/compare/v1.7.4...v2.0.0) (2026-12-02)
+
+
+### Bug Fixes
+
+* **deps:** [SOC2] move lodash to 4.18.1, moment to 2.31.0 and semantic-release to 25 ([6f3c804](https://github.com/Hirebotics/urscript-tools/commit/6f3c80434202eadf87b84ea115d1355e4a0e80f5))
 
 
 ### BREAKING CHANGES
 
-* **deps:** is a Node 22.14 floor, which CI's Node 24.19.0 meets.
-
-The 13 alerts left are in that bundle: tar 7.5.22 (no npm release ships
-tar 8), minimatch 10.2.5 and glob 13.0.6.
-
-Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
+* **deps:** semantic-release 25 needs Node 22.14 or later, which CI's Node 24.19.0 meets.
 
 ## [1.7.4](https://github.com/Hirebotics/urscript-tools/compare/v1.7.3...v1.7.4) (2026-12-02)
 
