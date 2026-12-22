@@ -4,9 +4,7 @@
 # We don't use UR's image directly because it has no setting to run the robot faster than real time.
 # It is also about ten times the size, and running the pendant takes far more memory.
 #
-# Build and publish it with:
-#   docker build --platform linux/amd64 -t hirebotics/ursim:5.26.3 docker
-#   docker push hirebotics/ursim:5.26.3
+# Build and publish it with build-docker.sh in this folder.
 
 ARG POLYSCOPE_VERSION=5.26.3
 
