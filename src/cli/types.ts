@@ -23,6 +23,7 @@ interface IControllerConfig {
   };
   autoLaunch: {
     disabled: boolean;
+    image?: string;
     version: string;
     speed: number;
     stop: boolean;

@@ -4,6 +4,7 @@ import childProcess from 'child_process';
 import getPort from 'get-port';
 import { AddressInfo, createServer, Server, Socket } from 'net';
 
+import { IScriptRunnerConfig } from '../types';
 import { URScriptRunner } from '../URScriptRunner';
 
 // A controller container is already running, so launch() never runs `docker run`.
@@ -12,7 +13,9 @@ jest.mock('../../util/docker', () => ({
   getDockerHost: async () => 'localhost',
 }));
 
-const newRunner = (speed?: number) =>
+const newRunner = (
+  controller: Partial<IScriptRunnerConfig['controller']> = {}
+) =>
   new URScriptRunner({
     host: 'localhost',
     port: 30001,
@@ -20,7 +23,7 @@ const newRunner = (speed?: number) =>
       autoLaunch: true,
       autoStop: false,
       controllerVersion: '5.26.3',
-      speed,
+      ...controller,
     },
   });
 
@@ -89,13 +92,25 @@ describe('URScriptRunner', () => {
     'a controller at speed $speed launches with a cycle of $cyclePeriod microseconds',
     async ({ speed, cyclePeriod }) => {
       await expect(
-        (newRunner(speed) as any).getLaunchCommand()
+        (newRunner({ speed }) as any).getLaunchCommand()
       ).resolves.toContain(` -e SIM_CYCLE_PERIOD=${cyclePeriod} `);
     }
   );
 
+  test.each([
+    { image: undefined, launched: 'hirebotics/ursim:5.26.3' },
+    {
+      image: 'registry.example.com/ursim',
+      launched: 'registry.example.com/ursim:5.26.3',
+    },
+  ])('image $image launches $launched', async ({ image, launched }) => {
+    const command = await (newRunner({ image }) as any).getLaunchCommand();
+
+    expect(command.split(' ').pop()).toBe(launched);
+  });
+
   test.each([0, 0.5, 11, NaN])('a speed of %p is refused', (speed) => {
-    expect(() => newRunner(speed)).toThrow(
+    expect(() => newRunner({ speed })).toThrow(
       `the controller's speed must be from 1 to 10, not ${speed}`
     );
   });

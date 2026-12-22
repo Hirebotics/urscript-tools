@@ -19,6 +19,9 @@ const CONTROLLER_START_TIMEOUT_MS = 120000;
 /** How long each check for a started controller waits, and the pause between checks. */
 const CONTROLLER_CHECK_INTERVAL_MS = 1000;
 
+/** The simulator image a controller launches from when the config doesn't name one. */
+const DEFAULT_IMAGE = 'hirebotics/ursim';
+
 /** The real time a controller takes for each of its 2 ms cycles when it runs in real time. */
 const REAL_TIME_CYCLE_MICROSECONDS = 2000;
 
@@ -331,7 +334,9 @@ export class URScriptRunner implements IScriptRunner {
   }
 
   private async getDockerImageName(): Promise<string> {
-    return `hirebotics/ursim:${this.config.controller.controllerVersion}`;
+    const { image = DEFAULT_IMAGE, controllerVersion } = this.config.controller;
+
+    return `${image}:${controllerVersion}`;
   }
 
   private async getLaunchCommand(): Promise<string> {

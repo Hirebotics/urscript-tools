@@ -143,6 +143,7 @@ const main = async () => {
       port: config.controller.ports.primary,
       controller: {
         autoLaunch: !config.controller.autoLaunch.disabled,
+        image: config.controller.autoLaunch.image,
         controllerVersion: config.controller.autoLaunch.version,
         speed: config.controller.autoLaunch.speed,
         autoStop: config.controller.autoLaunch.stop,

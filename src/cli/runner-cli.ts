@@ -37,6 +37,7 @@ const main = async () => {
     port: cliConfig.controller.ports.primary,
     controller: {
       autoLaunch: !cliConfig.controller.autoLaunch.disabled,
+      image: cliConfig.controller.autoLaunch.image,
       controllerVersion: cliConfig.controller.autoLaunch.version,
       speed: cliConfig.controller.autoLaunch.speed,
       autoStop: cliConfig.controller.autoLaunch.stop,
