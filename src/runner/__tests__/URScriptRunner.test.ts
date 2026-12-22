@@ -12,14 +12,15 @@ jest.mock('../../util/docker', () => ({
   getDockerHost: async () => 'localhost',
 }));
 
-const newRunner = () =>
+const newRunner = (speed?: number) =>
   new URScriptRunner({
     host: 'localhost',
     port: 30001,
     controller: {
       autoLaunch: true,
       autoStop: false,
-      controllerVersion: '5.17.0',
+      controllerVersion: '5.26.3',
+      speed,
     },
   });
 
@@ -77,5 +78,25 @@ describe('URScriptRunner', () => {
     await expect(
       (runner as any).sendToController('textmsg("hi")')
     ).rejects.toMatchObject({ code: 'ECONNREFUSED' });
+  });
+
+  test.each([
+    { speed: undefined, cyclePeriod: 2000 },
+    { speed: 1, cyclePeriod: 2000 },
+    { speed: 3, cyclePeriod: 667 },
+    { speed: 10, cyclePeriod: 200 },
+  ])(
+    'a controller at speed $speed launches with a cycle of $cyclePeriod microseconds',
+    async ({ speed, cyclePeriod }) => {
+      await expect(
+        (newRunner(speed) as any).getLaunchCommand()
+      ).resolves.toContain(` -e SIM_CYCLE_PERIOD=${cyclePeriod} `);
+    }
+  );
+
+  test.each([0, 0.5, 11, NaN])('a speed of %p is refused', (speed) => {
+    expect(() => newRunner(speed)).toThrow(
+      `the controller's speed must be from 1 to 10, not ${speed}`
+    );
   });
 });

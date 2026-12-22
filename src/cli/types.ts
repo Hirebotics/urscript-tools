@@ -24,6 +24,7 @@ interface IControllerConfig {
   autoLaunch: {
     disabled: boolean;
     version: string;
+    speed: number;
     stop: boolean;
   };
 }

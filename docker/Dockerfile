@@ -1,49 +1,41 @@
-FROM --platform=linux/amd64 ubuntu:18.04
+# The PolyScope 5 robot controller by itself, for running URScript without a robot.
+# It comes from UR's own simulator image, without the pendant and everything else that image runs.
+#
+# We don't use UR's image directly because it has no setting to run the robot faster than real time.
+# It is also about ten times the size, and running the pendant takes far more memory.
+#
+# Build and publish it with:
+#   docker build --platform linux/amd64 -t hirebotics/ursim:5.26.3 docker
+#   docker push hirebotics/ursim:5.26.3
 
+ARG POLYSCOPE_VERSION=5.26.3
+
+FROM universalrobots/ursim_e-series:${POLYSCOPE_VERSION} AS ursim
+
+FROM debian:bookworm-slim
+
+# An ARG set before the first FROM is only visible to FROM lines. Repeating it without a value brings in the one set above.
+ARG POLYSCOPE_VERSION
 ARG ROBOT=UR10
-ARG SIMULATOR_DIR=/ursimulator
-ARG SIMULATOR_DOWNLOAD_URL=https://s3-eu-west-1.amazonaws.com/ur-support-site/224811/URSim_Linux-5.17.0.128818.tar.gz
-ARG SIMULATOR_VERSION=5.17.0
 
-RUN apt-get update -y &&\
-    apt-get install -y --force-yes sudo wget libgcc1 libstdc++6 libc6 libcap2-bin
-RUN ln -s /usr/bin/sudo /usr/bin/pkexec
+COPY --from=ursim /ursim/URControl /ursim/URControl
+COPY --from=ursim /usr/local/urcontrol/dynlibs /usr/local/urcontrol/dynlibs
+COPY --from=ursim /ursim/.urcontrol /ursim/.urcontrol
 
-RUN mkdir -p $SIMULATOR_DIR
-RUN mkdir -p /root/Desktop
+# PolyScope normally writes safety.conf, and the controller doesn't run without a valid one.
+COPY safety.conf /ursim/.urcontrol/safety.conf
+RUN ln -s urcontrol.conf.${ROBOT} /ursim/.urcontrol/urcontrol.conf
 
-WORKDIR $SIMULATOR_DIR
+# The controller reads its settings from .urcontrol in the home folder.
+ENV HOME=/ursim
 
-RUN echo Download Simulator - $SIMULATOR_DOWNLOAD_URL
-RUN wget -nc $SIMULATOR_DOWNLOAD_URL
-RUN export SIMULATOR_FILE=$(basename $SIMULATOR_DOWNLOAD_URL) && tar --strip-components=2 -xvf $SIMULATOR_FILE
+# The start command below needs the version when the container runs, and an ARG only exists during the build.
+ENV POLYSCOPE_VERSION=${POLYSCOPE_VERSION}
 
-# optimize container by not installing dependencies that are not necessary
-# to run the controller
-RUN sed -i 's/^\s*needToInstallJava$/#needToInstallJava/' install.sh &&\
-    sed -i 's/^\s*installDaemonManager$/#installDaemonManager/' install.sh &&\
-    sed -i 's/^\s*tty -s$/#tty -s/' install.sh &&\
-    sed -i 's/^\s*pushd/#pushd/' install.sh &&\
-    sed -i 's/^\s*chmod/#chmod/' install.sh &&\
-    sed -i 's/^\s*popd/#popd/' install.sh &&\
-    sed -i 's/apt-get -y/apt-get -y --force-yes/g' install.sh
+# The real time the controller takes for each 2 ms cycle, in microseconds, so a lower number runs the robot faster.
+ENV SIM_CYCLE_PERIOD=2000
 
-RUN HOME=/root DEBIAN_FRONTEND="noninteractive" ./install.sh
+EXPOSE 30001 30002 30003 30004
 
-# Following enables modbus server to be launched by the URControl process
-RUN sudo setcap cap_net_bind_service+ep URControl
-RUN echo "/opt/urtool-3.0/lib/" > /etc/ld.so.conf.d/77urcontrol.conf
-RUN ldconfig
-
-RUN mv .urcontrol/urcontrol.conf.$ROBOT .urcontrol/urcontrol.conf
-COPY safety.conf .urcontrol/safety.conf
-
-RUN echo "LD_LIBRARY_PATH=/opt/urtool-3.0/lib HOME=/ursimulator /ursimulator/./URControl -m ${SIMULATOR_VERSION} -r | tee /ursimulator/URControl.log" > run-controller.sh
-RUN chmod a+x run-controller.sh
-
-EXPOSE 30001
-EXPOSE 30002
-EXPOSE 30003
-EXPOSE 30004
-
-ENTRYPOINT ["/bin/bash", "-c", "/ursimulator/run-controller.sh"]
+# exec makes the controller the container's main process, so `docker stop` reaches it.
+ENTRYPOINT ["/bin/sh", "-c", "exec /ursim/URControl --marketing-version ${POLYSCOPE_VERSION} --run-simulated --sim-cycle-period ${SIM_CYCLE_PERIOD}"]

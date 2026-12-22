@@ -8,6 +8,7 @@ export interface IScriptRunnerConfig {
     autoLaunch: boolean;
     autoStop: boolean;
     controllerVersion: string;
+    speed?: number;
   };
   messageHandler?: IURScriptMessageHandler;
 }

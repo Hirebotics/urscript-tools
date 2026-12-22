@@ -19,6 +19,9 @@ const CONTROLLER_START_TIMEOUT_MS = 120000;
 /** How long each check for a started controller waits, and the pause between checks. */
 const CONTROLLER_CHECK_INTERVAL_MS = 1000;
 
+/** The real time a controller takes for each of its 2 ms cycles when it runs in real time. */
+const REAL_TIME_CYCLE_MICROSECONDS = 2000;
+
 export class URScriptRunner implements IScriptRunner {
   private config: IScriptRunnerConfig;
   private logTail: ChildProcessWithoutNullStreams | undefined;
@@ -35,6 +38,14 @@ export class URScriptRunner implements IScriptRunner {
       messageHandler: new URScriptMessageHandler(),
       ...config,
     };
+
+    const { speed } = this.config.controller;
+
+    if (speed !== undefined && !(speed >= 1 && speed <= 10)) {
+      throw new Error(
+        `the controller's speed must be from 1 to 10, not ${speed}`
+      );
+    }
   }
 
   public async send(script: string): Promise<void> {
@@ -325,7 +336,8 @@ export class URScriptRunner implements IScriptRunner {
 
   private async getLaunchCommand(): Promise<string> {
     const image: string = await this.getDockerImageName();
-    const { port } = this.config;
+    const { port, controller } = this.config;
+    const { speed = 1 } = controller;
 
     const primaryPort = await getPort({
       port,
@@ -354,7 +366,10 @@ export class URScriptRunner implements IScriptRunner {
       rtdePort,
     });
 
-    return `docker run -d --privileged -p ${primaryPort}:30001 -p ${secondaryPort}:30002 -p ${realtimePort}:30003 -p ${rtdePort}:30004 ${image}`;
+    // Images older than 5.26.3 ignore this and always run in real time.
+    const cyclePeriod = Math.round(REAL_TIME_CYCLE_MICROSECONDS / speed);
+
+    return `docker run -d --privileged -e SIM_CYCLE_PERIOD=${cyclePeriod} -p ${primaryPort}:30001 -p ${secondaryPort}:30002 -p ${realtimePort}:30003 -p ${rtdePort}:30004 ${image}`;
   }
 
   private async getStopCommand(): Promise<string | undefined> {

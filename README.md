@@ -236,3 +236,21 @@ Example:
     # do work here
   end
 ```
+
+##### Run the robot faster than real time
+
+Set `speed` in your test configuration to run the simulated robot up to 10 times as fast as real time, so tests that wait for motion finish sooner.
+
+```json
+{
+  "controller": {
+    "autoLaunch": {
+      "version": "5.26.3",
+      "speed": 10
+    }
+  }
+}
+```
+
+- **It needs simulator version 5.26.3.** Older versions always run in real time.
+- **Only the robot speeds up.** Test timeouts, and any server your script calls, stay in real time. A script that depends on how quickly a server answers can behave differently than it would on a robot.

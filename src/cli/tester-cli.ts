@@ -35,6 +35,7 @@ const defaultConfig: IURTesterCliConfig = {
     autoLaunch: {
       disabled: false,
       version: '5.3.1',
+      speed: 1,
       stop: false,
     },
   },
@@ -143,6 +144,7 @@ const main = async () => {
       controller: {
         autoLaunch: !config.controller.autoLaunch.disabled,
         controllerVersion: config.controller.autoLaunch.version,
+        speed: config.controller.autoLaunch.speed,
         autoStop: config.controller.autoLaunch.stop,
       },
     };
