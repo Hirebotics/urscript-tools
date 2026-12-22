@@ -28,5 +28,8 @@ phases:
           git config --global --replace-all credential.helper ''
           git config --global --add credential.helper '!f() { echo username=x-access-token; echo "password=$GITHUB_TOKEN"; }; f'
 
-          ./node_modules/.bin/semantic-release
+          # semantic-release hides the value of any variable with "webhook" in its name.
+          # GitHub-triggered builds have this one, which holds the repo's name, so changelog links got "[secure]" in its place.
+          # `env -u` hides the variable from semantic-release only. The rest of the build keeps it.
+          env -u CODEBUILD_WEBHOOK_REPOSITORY_NAME npx semantic-release
         fi
