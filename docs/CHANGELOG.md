@@ -1,3 +1,16 @@
+# [2.1.0](https://github.com/Hirebotics/[secure]/compare/v2.0.2...v2.1.0) (2026-12-22)
+
+
+### Bug Fixes
+
+* **urtester:** fail a test as soon as its script crashes ([e6016d2](https://github.com/Hirebotics/[secure]/commit/e6016d2c69471ec5e840ac89fe4b25575e886c4e))
+
+
+### Features
+
+* **runner:** choose which simulator image to run ([dafbae7](https://github.com/Hirebotics/[secure]/commit/dafbae79fb9e5b0a61b6bccc4cf013d313ae2d5b))
+* **runner:** run the simulated robot up to 10 times as fast as real time ([1b08d3b](https://github.com/Hirebotics/[secure]/commit/1b08d3b75c042fa2972e0884cd0c2ef37ea4d460))
+
 ## [2.0.2](https://github.com/Hirebotics/[secure]/compare/v2.0.1...v2.0.2) (2026-12-18)
 
 
