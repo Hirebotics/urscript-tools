@@ -257,18 +257,25 @@ Set `speed` in your test configuration to run the simulated robot up to 10 times
 
 ##### Use your own simulator image
 
-Tests run in `hirebotics/ursim` from Docker Hub. Set `image` to use a different one, such as an image in your own registry. `version` is the image's tag.
+Tests run in the `hirebotics/ursim` image from Docker Hub. To run them in an image from your own registry instead:
 
-```json
-{
-  "controller": {
-    "autoLaunch": {
-      "image": "registry.example.com/ursim",
-      "version": "5.26.3"
-    }
-  }
-}
-```
+1. Log in to your registry with `docker login`. Do this on the machine that builds the image and on each machine that runs the tests.
 
-- **Build the image from this repo's `docker` folder,** which is also in the npm package: `docker build --platform linux/amd64 --tag registry.example.com/ursim:5.26.3 docker`
-- **Log in to a private registry first,** with `docker login`. The test runner doesn't do it for you.
+2. In a clone of this repo, build the image and push it to your registry:
+
+   ```bash
+   docker/build-docker.sh --image registry.example.com/ursim --version 5.26.3 --push
+   ```
+
+3. In your test configuration, set `image` and `version` to the same values:
+
+   ```json
+   {
+     "controller": {
+       "autoLaunch": {
+         "image": "registry.example.com/ursim",
+         "version": "5.26.3"
+       }
+     }
+   }
+   ```
