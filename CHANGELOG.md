@@ -1,3 +1,10 @@
+## [2.1.3](https://github.com/Hirebotics/urscript-tools/compare/v2.1.2...v2.1.3) (2026-12-24)
+
+
+### Bug Fixes
+
+* **runner:** remove the simulator's container when it stops ([0c39aa1](https://github.com/Hirebotics/urscript-tools/commit/0c39aa1dbe285298cceebeb52c45c7cd6263393e))
+
 ## [2.1.2](https://github.com/Hirebotics/urscript-tools/compare/v2.1.1...v2.1.2) (2026-12-22)
 
 
