@@ -374,7 +374,7 @@ export class URScriptRunner implements IScriptRunner {
     // Images older than 5.26.3 ignore this and always run in real time.
     const cyclePeriod = Math.round(REAL_TIME_CYCLE_MICROSECONDS / speed);
 
-    return `docker run -d --privileged -e SIM_CYCLE_PERIOD=${cyclePeriod} -p ${primaryPort}:30001 -p ${secondaryPort}:30002 -p ${realtimePort}:30003 -p ${rtdePort}:30004 ${image}`;
+    return `docker run -d --rm --privileged -e SIM_CYCLE_PERIOD=${cyclePeriod} -p ${primaryPort}:30001 -p ${secondaryPort}:30002 -p ${realtimePort}:30003 -p ${rtdePort}:30004 ${image}`;
   }
 
   private async getStopCommand(): Promise<string | undefined> {
